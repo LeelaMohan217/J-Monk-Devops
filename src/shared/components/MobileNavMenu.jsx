@@ -7,6 +7,7 @@ import { skillConnectConfig } from "../../sites/skillconnect/config";
 import { eduConnectConfig } from "../../sites/educonnect/config";
 import Logo from "../assets/Logo.webp";
 import MenuToggleIcon from "./MenuToggleIcon";
+import { pauseSmoothScroll, resumeSmoothScroll } from "../smoothScroll";
 
 const brandGroups = [
   {
@@ -42,6 +43,13 @@ const MobileNavMenu = () => {
   useEffect(() => {
     setMobileOpen(false);
   }, [location]);
+
+  // Hold the page still behind the open menu.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    pauseSmoothScroll();
+    return resumeSmoothScroll;
+  }, [mobileOpen]);
 
   const openMenu = () => {
     setOpenBrand(getCurrentBrandName(location.pathname));

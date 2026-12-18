@@ -1,4 +1,4 @@
-import { Suspense, lazy, useLayoutEffect } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Landing from "./pages/Landing";
@@ -10,6 +10,12 @@ import GlobalFooter from "./shared/components/GlobalFooter";
 import { digiConnectConfig } from "./sites/digiconnect/config";
 import { skillConnectConfig } from "./sites/skillconnect/config";
 import { eduConnectConfig } from "./sites/educonnect/config";
+import {
+  scrollToElement,
+  scrollToTop,
+  startSmoothScroll,
+  stopSmoothScroll,
+} from "./shared/smoothScroll";
 
 const NAV_OFFSET = 96;
 
@@ -30,6 +36,15 @@ const EduConnectApp = lazy(() =>
   import("./sites/educonnect/EduConnectApp")
 );
 
+function SmoothScroll() {
+  useEffect(() => {
+    startSmoothScroll();
+    return stopSmoothScroll;
+  }, []);
+
+  return null;
+}
+
 function ScrollToTop() {
   const location = useLocation();
 
@@ -37,13 +52,12 @@ function ScrollToTop() {
     if (location.hash) {
       const el = document.getElementById(location.hash.slice(1));
       if (el) {
-        const target = el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
-        window.scrollTo({ top: target, behavior: "smooth" });
+        scrollToElement(el, NAV_OFFSET);
         return;
       }
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    scrollToTop();
   }, [location]);
 
   return null;
@@ -94,6 +108,7 @@ function SiteNav() {
 function App() {
   return (
     <BrowserRouter>
+      <SmoothScroll />
       <ScrollToTop />
       <SiteNav />
       <MobileNavMenu />
