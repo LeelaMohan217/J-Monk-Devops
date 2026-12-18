@@ -19,6 +19,7 @@ const brandNavs = [
   { prefix: "/educonnect", config: eduConnectConfig },
 ];
 
+const Careers = lazy(() => import("./pages/Careers"));
 const DigiConnectApp = lazy(() =>
   import("./sites/digiconnect/DigiConnectApp")
 );
@@ -99,6 +100,7 @@ function App() {
       <Suspense fallback={<div className="min-h-screen" />}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/careers" element={<Careers />} />
           <Route path="/digiconnect/*" element={<DigiConnectApp />} />
           <Route path="/skillconnect/*" element={<SkillConnectApp />} />
           <Route path="/educonnect/*" element={<EduConnectApp />} />

@@ -62,6 +62,14 @@ const GlobalNav = () => {
                 </li>
               ),
             )}
+            <li>
+              <Link
+                to="/careers"
+                className="inline-block py-1 text-sm font-medium text-neutral-600 hover:text-black transition-colors"
+              >
+                Careers
+              </Link>
+            </li>
           </ul>
 
           <div className="col-start-3 justify-self-end">

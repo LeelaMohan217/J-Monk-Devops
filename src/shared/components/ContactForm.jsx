@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import SelectField from "./SelectField";
 import { fadeIn } from "../variants";
 import { centerTrigger, groupContainer } from "../motionConfig";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phoneDigits = (value) => value.replace(/\D/g, "").length;
 
-// The fields sit close together in a two-column grid, so they share one
-// trigger and cascade. Kept short so the form is usable almost immediately.
+// The whole form, submit row included, shares one trigger on the <form> and
+// cascades field by field. Giving the submit row its own trigger made it wait
+// until it reached mid-screen, well after the fields above it. Kept short so
+// the form is usable almost immediately.
 const FIELD_STEP = 0.06;
 
 const baseField =
@@ -18,20 +21,25 @@ const ContactForm = ({
   fields,
   submitLabel = "Send message",
   notice = "Contact submission will be available soon.",
+  errorNotice = "Something went wrong sending that. Please try again.",
   onSubmit,
   submitAdornment = null,
 }) => {
-  const [values, setValues] = useState(() =>
-    Object.fromEntries(fields.map((field) => [field.name, ""])),
-  );
+  const emptyValues = () =>
+    Object.fromEntries(fields.map((field) => [field.name, ""]));
+  const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState({ state: "idle", message: "" });
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setValues((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => (prev[name] ? { ...prev, [name]: undefined } : prev));
     setSubmitted(false);
+    setStatus((prev) =>
+      prev.state === "idle" ? prev : { state: "idle", message: "" },
+    );
   };
 
   const validate = () => {
@@ -48,13 +56,21 @@ const ContactForm = ({
       if (field.type === "email" && value && !emailPattern.test(value)) {
         nextErrors[field.name] = "Enter a valid email address.";
       }
+
+      if (field.type === "tel" && value) {
+        const digits = phoneDigits(value);
+        if (digits < 7 || digits > 15) {
+          nextErrors[field.name] = "Enter a valid phone number.";
+        }
+      }
     });
 
     return nextErrors;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (status.state === "sending") return;
 
     const nextErrors = validate();
     setErrors(nextErrors);
@@ -65,20 +81,31 @@ const ContactForm = ({
     }
 
     if (onSubmit) {
-      onSubmit(values);
+      setStatus({ state: "sending", message: "" });
+      try {
+        const result = await onSubmit(values);
+        setStatus({ state: "sent", message: result?.message || "" });
+        if (result?.reset) setValues(emptyValues());
+      } catch {
+        setStatus({ state: "error", message: errorNotice });
+      }
       return;
     }
 
     setSubmitted(true);
   };
 
+  const statusMessage = onSubmit ? status.message : submitted ? notice : "";
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-      <motion.div
-        variants={groupContainer}
-        {...centerTrigger}
-        className="grid gap-5 sm:grid-cols-2 sm:gap-6"
-      >
+    <motion.form
+      variants={groupContainer}
+      {...centerTrigger}
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex flex-col gap-6"
+    >
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-6">
         {fields.map((field, index) => {
           const id = `${idPrefix}-${field.name}`;
           const errorId = `${id}-error`;
@@ -121,29 +148,18 @@ const ContactForm = ({
                   className={`${control} resize-y`}
                 />
               ) : field.type === "select" ? (
-                <div className="relative">
-                  <select
-                    id={id}
-                    name={field.name}
-                    value={values[field.name]}
-                    onChange={handleChange}
-                    aria-required={field.required || undefined}
-                    aria-invalid={hasError || undefined}
-                    aria-describedby={hasError ? errorId : undefined}
-                    className={`${control} appearance-none pr-10`}
-                  >
-                    <option value="">{field.placeholder || "Select one"}</option>
-                    {field.options.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-neutral-400"
-                    aria-hidden="true"
-                  />
-                </div>
+                <SelectField
+                  id={id}
+                  name={field.name}
+                  value={values[field.name]}
+                  options={field.options}
+                  placeholder={field.placeholder || "Select one"}
+                  onChange={handleChange}
+                  required={field.required}
+                  invalid={hasError}
+                  describedBy={hasError ? errorId : undefined}
+                  className={control}
+                />
               ) : (
                 <input
                   id={id}
@@ -169,18 +185,18 @@ const ContactForm = ({
             </motion.div>
           );
         })}
-      </motion.div>
+      </div>
 
       <motion.div
         variants={fadeIn("up", fields.length * FIELD_STEP)}
-        {...centerTrigger}
         className="flex flex-col gap-4 border-t border-neutral-200 pt-6 sm:flex-row sm:items-center sm:justify-between"
       >
         <button
           type="submit"
-          className="group inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-medium text-white transition-colors duration-300 hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+          disabled={status.state === "sending"}
+          className="group inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-medium text-white transition-colors duration-300 hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-wait disabled:bg-red-400"
         >
-          {submitLabel}
+          {status.state === "sending" ? "Sending" : submitLabel}
           {submitAdornment}
         </button>
 
@@ -192,11 +208,13 @@ const ContactForm = ({
       <p
         role="status"
         aria-live="polite"
-        className="min-h-5 text-sm text-neutral-600"
+        className={`min-h-5 text-sm ${
+          status.state === "error" ? "text-red-600" : "text-neutral-600"
+        }`}
       >
-        {submitted ? notice : ""}
+        {statusMessage}
       </p>
-    </form>
+    </motion.form>
   );
 };
 

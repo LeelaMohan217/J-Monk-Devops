@@ -195,6 +195,19 @@ const MobileNavMenu = () => {
                             )}
                           </li>
                         ))}
+                        <li className="border-t border-neutral-100">
+                          <Link
+                            to="/careers"
+                            onClick={closeMenu}
+                            className="flex w-full items-center justify-between py-4 text-xl font-normal text-neutral-900 transition-colors hover:text-red-600"
+                          >
+                            Careers
+                            <ArrowRight
+                              className="h-4 w-4 text-neutral-400"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </li>
                       </ul>
                     </motion.div>
                   )}

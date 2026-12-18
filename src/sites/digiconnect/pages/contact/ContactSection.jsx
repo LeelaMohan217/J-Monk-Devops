@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { fadeIn } from "../../../../shared/variants";
 import { STEP, centerTrigger } from "../../../../shared/motionConfig";
 import { useContactForm } from "../../../../shared/hooks/useContactForm";
+import { contactEmailJs } from "../../../../shared/emailjsConfig";
 import { formFields } from "./data";
 
 const fieldClass =
@@ -10,9 +11,7 @@ const fieldClass =
 const ContactSection = () => {
   const { formData, errorMessage, successMessage, handleChange, handleSubmit } =
     useContactForm({
-      serviceId: "service_yo0v2l5",
-      templateId: "template_wupcssg",
-      publicKey: "aMTL-Wx9Wf14SxgIv",
+      ...contactEmailJs,
       initialFields: {
         firstName: "",
         lastName: "",

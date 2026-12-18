@@ -1,5 +1,7 @@
 import PageHeaderSection from "./careers/PageHeaderSection";
-import OpenRolesSection from "./careers/OpenRolesSection";
+import OpenRolesSection from "../../../shared/components/OpenRolesSection";
+import { openRoles } from "./careers/data";
+import { ACCENT_CLASS } from "../headingStyles";
 import useDocumentMeta from "../../../shared/hooks/useDocumentMeta";
 
 const Careers = () => {
@@ -11,7 +13,7 @@ const Careers = () => {
   return (
     <>
       <PageHeaderSection />
-      <OpenRolesSection />
+      <OpenRolesSection openRoles={openRoles} accentClass={ACCENT_CLASS} />
     </>
   );
 };

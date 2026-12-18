@@ -2,14 +2,23 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowUpRight, ArrowRight, ChevronDown, Search } from "lucide-react";
-import { fadeIn } from "../../../../shared/variants";
-import { STEP, centerTrigger } from "../../../../shared/motionConfig";
-import { openRoles } from "./data";
-import { ACCENT_CLASS } from "../../headingStyles";
+import { fadeIn } from "../variants";
+import { STEP, centerTrigger } from "../motionConfig";
 
 const ANY_MODE = "Any mode";
 
-const OpenRolesSection = () => {
+const CtaLink = ({ href, className, children }) =>
+  /^(mailto:|tel:|https?:)/.test(href) ? (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ) : (
+    <Link to={href} className={className}>
+      {children}
+    </Link>
+  );
+
+const OpenRolesSection = ({ openRoles, accentClass }) => {
   const [draft, setDraft] = useState({ query: "", mode: ANY_MODE });
   const [applied, setApplied] = useState({ query: "", mode: ANY_MODE });
 
@@ -31,7 +40,7 @@ const OpenRolesSection = () => {
         .toLowerCase()
         .includes(q);
     });
-  }, [applied]);
+  }, [applied, openRoles.items]);
 
   const isFiltered =
     applied.query.trim() !== "" || applied.mode !== ANY_MODE;
@@ -61,7 +70,7 @@ const OpenRolesSection = () => {
           </span>
           <h2 className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight text-neutral-800 sm:text-4xl md:text-5xl">
             {openRoles.headingLead}
-            <span className={ACCENT_CLASS}>{openRoles.headingAccent}</span>
+            <span className={accentClass}>{openRoles.headingAccent}</span>
           </h2>
         </motion.div>
 
@@ -227,8 +236,8 @@ const OpenRolesSection = () => {
               {emptyState.body}
             </p>
 
-            <Link
-              to={emptyState.ctaHref}
+            <CtaLink
+              href={emptyState.ctaHref}
               className="group mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-medium text-white transition-colors duration-300 hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
             >
               {emptyState.ctaLabel}
@@ -236,7 +245,7 @@ const OpenRolesSection = () => {
                 className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                 aria-hidden="true"
               />
-            </Link>
+            </CtaLink>
           </motion.div>
         )}
       </div>
